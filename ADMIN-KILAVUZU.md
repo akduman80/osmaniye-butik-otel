@@ -1,14 +1,14 @@
 # Osmaniye Butik Otel — Yönetim paneli
 
-Bu kılavuz yerel geliştirme sürümünü anlatır. Canlı sitede panel etkinleştirilmemiştir.
+Yönetim paneli: [osmaniyebutikotel.com/admin/](https://osmaniyebutikotel.com/admin/).
 
 ## Site sahibinin ilk girişi
 
 Panel, PHP 8.3+, PDO SQLite, Argon2id ve HTTPS gerektirir. Sunucuda SQLite dosyası web kökünün dışındaki özel dizinde tutulur. Dizin gerektiğinde mutlak `HOTEL_ADMIN_DATA` ayarıyla değiştirilebilir; CLI ve web işlemleri aynı konumu kullanmalıdır.
 
-Yetkili sunucu operatörü, dağıtılan web kökünden `php admin/index.php setup` komutuyla 15 dakikalık tek kullanımlık bağlantı oluşturur. Bu komut kurulu hesapta çalışmaz. Bağlantıyı yalnız otel sahibine güvenli yoldan iletin; komutun çıktısını ortak kayıtlara yapıştırmayın.
+İlk girişte **Şifre belirle** düğmesi, kayıtlı otel e-posta adresine 15 dakika geçerli tek kullanımlık bağlantı gönderir. Şifre oluşturulduktan sonra giriş ekranında bu düğmenin yerini **Şifremi unuttum** alır. Bu düğme aynı adrese yeni bir şifre belirleme bağlantısı gönderir.
 
-Site sahibi bağlantıyı açar, kendine ait güçlü şifreyi iki kez girer ve ardından **osmaniyebutikotel** kullanıcı adıyla oturum açar. Şifre sohbetten paylaşılmaz. Şifre unutulursa yetkili operatör `php admin/index.php recover` ile yeni bir kurtarma bağlantısı üretir. Paneldeki **Şifre** alanından mevcut şifreyle değişiklik yapılabilir.
+Site sahibi bağlantıyı açar, kendine ait güçlü şifreyi iki kez girer ve ardından **osmaniyebutikotel** kullanıcı adıyla oturum açar. Şifre sohbetten paylaşılmaz. Paneldeki **Şifre** alanından mevcut şifreyle değişiklik yapılabilir. E-posta çalışmıyorsa yetkili sunucu operatörü, yayımlanan web kökünden `php admin/index.php setup` veya kurulu hesap için `php admin/index.php recover` komutuyla bağlantı oluşturabilir. Komut çıktısını yalnızca otel sahibine güvenli yoldan iletin.
 
 ## İçeriği değiştirme
 

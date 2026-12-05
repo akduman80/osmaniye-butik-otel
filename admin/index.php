@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 const OWNER = 'osmaniyebutikotel';
+const OWNER_EMAIL = 'osmaniyebutikotel@gmail.com';
 const FIELDS = [
     'title' => ['SEO', 'Sayfa başlığı', 'Osmaniye Butik Otel | Otel & Düğün Salonu'],
     'description' => ['SEO', 'Meta açıklaması', 'Konaklama, düğün ve özel davetler'],
@@ -86,21 +87,42 @@ function settings(PDO $db, string $key): array {
     return (json_decode(get($db, $key), true) ?: []) + array_map(fn ($field) => $field[2], FIELDS);
 }
 
+function issuePasswordLink(PDO $db, bool $recover, bool $email): string {
+    $token = bin2hex(random_bytes(32));
+    $link = 'https://osmaniyebutikotel.com/admin/#' . $token;
+    transaction($db, function () use ($db, $token, $link, $recover, $email) {
+        if ((get($db, 'password') !== '') !== $recover) {
+            throw new DomainException('Bu işlem artık geçerli değil. Yönetici girişini yeniden açın.');
+        }
+        if ($email && (int) get($db, 'mail_sent') > time() - 300) {
+            throw new DomainException('Yakın zamanda bağlantı gönderildi. Gelen kutusunu kontrol edin veya beş dakika sonra tekrar deneyin.');
+        }
+        put($db, 'token', hash('sha256', $token));
+        put($db, 'expires', (string) (time() + 900));
+        if ($email) {
+            $body = "Yonetici sifrenizi olusturmak veya yenilemek icin bu baglantiyi acin:\n\n"
+                . $link . "\n\nBaglanti 15 dakika ve tek kullanim icin gecerlidir.\n"
+                . "Bu istegi siz yapmadiysaniz bu e-postayi yok sayin.\n";
+            if (!@mail(OWNER_EMAIL, 'Osmaniye Butik Otel - Yonetici sifresi', $body, [
+                'From' => 'Osmaniye Butik Otel <no-reply@osmaniyebutikotel.com>',
+                'Content-Type' => 'text/plain; charset=UTF-8',
+            ])) {
+                throw new DomainException('E-posta gönderilemedi. Lütfen daha sonra tekrar deneyin.');
+            }
+            put($db, 'mail_sent', (string) time());
+        }
+    });
+    return $link;
+}
+
 if (PHP_SAPI === 'cli') {
     if (!in_array($argv[1] ?? '', ['setup', 'recover'], true)) {
         exit("Kullanım: php admin/index.php setup|recover\n");
     }
     $db = state();
-    $token = bin2hex(random_bytes(32));
-    transaction($db, function () use ($db, $token, $argv) {
-        if ((get($db, 'password') !== '') !== ($argv[1] === 'recover')) {
-            throw new RuntimeException('Bu kurulum veya kurtarma komutu geçerli değil.');
-        }
-        put($db, 'token', hash('sha256', $token));
-        put($db, 'expires', (string) (time() + 900));
-    });
+    $link = issuePasswordLink($db, $argv[1] === 'recover', false);
     echo "15 dakika geçerli tek kullanımlık bağlantı (yalnızca site sahibine iletin):\n";
-    echo "https://osmaniyebutikotel.com/admin/#" . $token . "\n";
+    echo $link . "\n";
     exit;
 }
 
@@ -143,6 +165,8 @@ if ($resource === 'draft') {
 }
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 $error = '';
+$notice = $_SESSION['notice'] ?? '';
+unset($_SESSION['notice']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($_SESSION['csrf'], input('csrf'))) {
         http_response_code(403);
@@ -150,7 +174,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     try {
         $action = input('action');
-        if ($action === 'login') {
+        if (!$signedIn && in_array($action, ['setup-email', 'recover-email'], true)) {
+            issuePasswordLink($db, $action === 'recover-email', true);
+            $_SESSION['notice'] = 'Bağlantı kayıtlı e-posta adresine gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin.';
+        } elseif ($action === 'login') {
             $client = hash('sha256', $_SERVER['REMOTE_ADDR']);
             $accepted = false;
             transaction($db, function () use ($db, $client, &$accepted, $generation) {
@@ -261,6 +288,7 @@ $content = settings($db, get($db, 'draft') !== '' ? 'draft' : 'published');
 <form method="post"><?= $csrf ?><button name="action" value="logout">Çıkış</button></form><?php endif; ?>
 </aside><main><h1>Otel yönetimi</h1>
 <?php if ($error !== ''): ?><p role="alert"><?= e($error) ?></p><?php endif; ?>
+<?php if ($notice !== ''): ?><p role="status"><?= e($notice) ?></p><?php endif; ?>
 <?php if ($signedIn): ?>
 <section id="editor"><h2>Site içeriği</h2>
 <form method="post"><?= $csrf ?>
@@ -287,7 +315,14 @@ $content = settings($db, get($db, 'draft') !== '' ? 'draft' : 'published');
 <section id="login"><h2>Yönetici girişi</h2><form method="post"><?= $csrf ?>
 <label>Kullanıcı adı<input name="username" autocomplete="username" required></label>
 <label>Şifre<input type="password" name="password" autocomplete="current-password" required></label>
-<button name="action" value="login">Giriş yap</button></form></section>
+<button name="action" value="login">Giriş yap</button></form>
+<form method="post"><?= $csrf ?>
+<?php if (get($db, 'password') === ''): ?>
+<button name="action" value="setup-email">Şifre belirle</button>
+<?php else: ?>
+<button name="action" value="recover-email">Şifremi unuttum</button>
+<?php endif; ?>
+</form></section>
 <?php endif; ?>
 <section id="password" <?= $signedIn ? '' : 'hidden' ?>><h2><?= $signedIn ? 'Şifreyi değiştir' : 'Şifrenizi belirleyin' ?></h2>
 <form method="post"><?= $csrf ?>
