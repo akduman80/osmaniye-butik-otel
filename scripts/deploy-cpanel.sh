@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 mode=${1:---check}
+mode=${mode//$'\r'/}
 case "$mode" in --check|--apply) ;; *) echo 'Use --check or --apply' >&2; exit 2;; esac
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 expected=/home/eb1a9ets8ygm/repositories/osmaniye-butik-otel
