@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+body { margin: 0; display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; background: #f3f5fa; color: #172342; font: 16px/1.5 system-ui, sans-serif; }
+aside { padding: 28px 20px; background: #111c36; color: white; }
+aside a { display: block; color: inherit; text-decoration: none; padding: 10px 0; }
+aside .brand { font-size: 20px; font-weight: 700; }
+main { min-width: 0; width: 100%; max-width: 1350px; padding: clamp(16px, 4vw, 48px); }
+h1, h2 { line-height: 1.2; }
+section { background: white; padding: clamp(16px, 3vw, 28px); border: 1px solid #dfe3ef; border-radius: 14px; margin-bottom: 20px; }
+fieldset { min-width: 0; border: 1px solid #dfe3ef; border-radius: 10px; padding: 14px; }
+legend, label { font-weight: 600; }
+label { display: block; margin: 0 0 12px; }
+input:not([type=hidden]), textarea { display: block; width: 100%; font: inherit; padding: 8px; border: 1px solid #9ca6bc; border-radius: 6px; }
+textarea { resize: vertical; }
+button { background: #6341bf; color: white; border: 0; border-radius: 8px; padding: 10px 14px; font: inherit; cursor: pointer; margin-top: 8px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+iframe { display: block; width: 100%; height: 600px; border: 1px solid #dfe3ef; margin: 16px auto 0; }
+iframe.mobile { width: min(100%, 390px); }
+[role=alert] { color: #981b32; background: #ffeff2; padding: 12px; border-radius: 8px; }
+@media (max-width: 720px) { body { display: block; } aside nav { display: flex; flex-wrap: wrap; gap: 12px; } }
