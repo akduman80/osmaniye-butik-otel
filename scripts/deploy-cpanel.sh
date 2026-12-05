@@ -48,6 +48,7 @@ printf '%s\n' "$commit" > "$backup/commit.txt"
 printf '%s\n' "${changed[@]}" > "$backup/files.txt"
 for file in "${changed[@]}"; do
   mkdir -p -- "$target/$(dirname "$file")"
+  chmod 755 -- "$target/$(dirname "$file")"
   temporary=$(mktemp "$target/.hotel-deploy.XXXXXXXX")
   if ! cp -- "$file" "$temporary" || ! chmod 644 "$temporary" || ! mv -f -- "$temporary" "$target/$file"; then
     echo "Deployment stopped; backup: $backup" >&2
