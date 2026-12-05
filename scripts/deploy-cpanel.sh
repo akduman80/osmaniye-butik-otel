@@ -18,9 +18,10 @@ files=(
   'IMG_20261204_135109.jpg'
   'Osmaniye Butik Otel ve Dugun Salonu - Tanitim (sesli) (1).mp4'
   'hotel-content.js'
-  'admin/index.php'
+  'admin/media.php'
   'admin/panel.css'
   'admin/panel.js'
+  'admin/index.php'
   'index.html'
 )
 changed=()
