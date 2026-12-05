@@ -119,7 +119,7 @@ navigation.addEventListener('click', event => {
     const card = document.getElementById(target.slice(1));
     card.scrollIntoView({behavior: 'instant', block: 'center'});
     updateCurrentLink();
-    openGallery(card.dataset.gallery, useMobileMenu ? menu : link);
+    openGallery(card.dataset.gallery, card);
 });
 window.addEventListener('hashchange', updateCurrentLink);
 updateCurrentLink();
