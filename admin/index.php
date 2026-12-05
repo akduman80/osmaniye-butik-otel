@@ -108,7 +108,10 @@ header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
 header('X-Content-Type-Options: nosniff');
 header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; frame-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
-if (($_SERVER['HTTPS'] ?? '') !== 'on' && getenv('HOTEL_LOCAL_TEST') !== '1') {
+$https = in_array(strtolower((string) ($_SERVER['HTTPS'] ?? '')), ['on', '1', 'https'], true)
+    || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'
+    || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443';
+if (!$https && getenv('HOTEL_LOCAL_TEST') !== '1') {
     http_response_code(403);
     exit('HTTPS gerekli.');
 }
